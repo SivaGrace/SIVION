@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SIVION</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg" />
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="ambient-waves" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Chat history">
+      <div class="sidebar-top">
+        <div class="brand">
+          <img src="/static/logo.svg" alt="SIVION" class="brand-logo" width="28" height="28">
+          <span class="brand-name">SIVION</span>
+        </div>
+        <button type="button" id="toggle-sidebar" class="icon-btn" title="Toggle sidebar" aria-label="Toggle sidebar">&#9776;</button>
+      </div>
+
+      <button type="button" id="new-chat" class="new-chat-btn">
+        <span class="plus-icon">+</span>
+        <span>New chat</span>
+      </button>
+
+      <div class="history-label">Recent chats</div>
+      <nav id="chat-history" class="chat-history" aria-label="Previous chats"></nav>
+    </aside>
+
+    <div class="main-pane">
+      <header class="top">
+        <div class="mobile-brand">
+          <button type="button" id="mobile-menu" class="icon-btn" aria-label="Open menu">&#9776;</button>
+          <img src="/static/logo.svg" alt="SIVION" class="brand-logo" width="26" height="26">
+          <span class="brand-name">SIVION</span>
+        </div>
+        <span class="pill-tag">SIVION AI</span>
+      </header>
+
+      <main id="messages" aria-live="polite">
+        <section id="empty" class="empty">
+          <h1>Where should we start?</h1>
+        </section>
+      </main>
+
+      <form id="form" class="composer" autocomplete="off">
+        <div class="input-pill">
+          <textarea id="input" rows="1" maxlength="2000" placeholder="Ask SIVION" aria-label="Ask SIVION"></textarea>
+          <button type="submit" id="send" class="send-arrow" aria-label="Send message" title="Send">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="19" x2="12" y2="5"></line>
+              <polyline points="5 12 12 5 19 12"></polyline>
+            </svg>
+          </button>
+          <button type="button" id="stop" class="send-arrow stop" aria-label="Stop response" title="Stop" hidden>
+            <span class="stop-square"></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/chat.js"></script>
+</body>
+</html>

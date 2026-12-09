@@ -1,0 +1,37 @@
+[project]
+name = "mcp-assistant"
+version = "0.1.0"
+description = "Nanban: a Tanglish-friendly AI assistant with MCP tools, Redis and a web chat UI"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp",
+    "openai",
+    "python-dotenv",
+    "ddgs",
+    "httpx",
+    "beautifulsoup4",
+    "redis>=5.0.1",
+    "simpleeval",
+    "fastapi",
+    "uvicorn[standard]",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "ruff",
+]
+
+[tool.uv]
+# Plain folders (chatbot/, server/, web/), not an installable package.
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
