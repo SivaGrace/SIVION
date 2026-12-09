@@ -94,8 +94,7 @@ def _normalize_slice_bounds(length: int, start: int, end: int) -> tuple[int, int
     if end < 0:
         end = length + end
 
-    if start < 0:
-        start = 0
+    start = max(start, 0)
     if end >= length:
         end = length - 1
     if start > end or end < 0:

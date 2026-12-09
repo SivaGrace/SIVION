@@ -463,7 +463,7 @@ async def search_web(query: str, fresh: bool = False) -> dict:
                 asyncio.to_thread(search_ddgs, search_query),
                 timeout=SEARCH_TIMEOUT,
             )
-        except asyncio.TimeoutError:
+        except TimeoutError:
             logger.warning("Search timeout: %s", search_query)
             continue
 

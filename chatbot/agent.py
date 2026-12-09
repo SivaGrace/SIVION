@@ -361,7 +361,7 @@ class Agent:
                 "error": "The tool returned no data."
             }
 
-        except asyncio.TimeoutError:
+        except TimeoutError:
             logger.warning("Tool timed out: %s", tool_name)
             return {"error": "The tool request timed out."}
 

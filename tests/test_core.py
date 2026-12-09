@@ -3,9 +3,9 @@ from types import SimpleNamespace
 
 import pytest
 
+import server.tools.cache as cache_mod
 from chatbot.agent import Agent
 from chatbot.llm import retry_after
-import server.tools.cache as cache_mod
 from server.tools.calendar_tool import add_event, get_events, normalize
 from server.tools.notes import add_note_impl, list_notes_impl
 from server.tools.search import is_readable_site, is_safe_url, normalize_query

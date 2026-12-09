@@ -1,4 +1,4 @@
-# Nanban: AI assistant with MCP tools
+# SIVION: AI assistant with MCP tools
 
 A Tanglish-friendly personal assistant. An LLM (Groq or Ollama) routes each message to plain chat,
 web search or MCP tools (weather, time, calculator, notes, calendar). It runs in the terminal or as

@@ -5,7 +5,7 @@ import logging
 import os
 import re
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from types import SimpleNamespace
 
@@ -43,11 +43,11 @@ def retry_after(error: Exception) -> float | None:
                 retry_time = parsedate_to_datetime(value)
 
                 if retry_time.tzinfo is None:
-                    retry_time = retry_time.replace(tzinfo=timezone.utc)
+                    retry_time = retry_time.replace(tzinfo=UTC)
 
                 return max(
                     0.0,
-                    (retry_time - datetime.now(timezone.utc)).total_seconds(),
+                    (retry_time - datetime.now(UTC)).total_seconds(),
                 )
     except (AttributeError, TypeError, ValueError, OverflowError):
         pass

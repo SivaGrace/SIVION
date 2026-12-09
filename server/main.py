@@ -6,12 +6,12 @@ import os
 
 from mcp.server.fastmcp import FastMCP
 
+from server.tools.cache import close_cache
 from server.tools.calendar_tool import add_event, get_events
 from server.tools.notes import add_note_impl, list_notes_impl
 from server.tools.search import search_web
 from server.tools.utils import calc, now
 from server.tools.weather import fetch_weather
-from server.tools.cache import close_cache
 
 logging.basicConfig(
     level=os.getenv("LOG_LEVEL", "WARNING").upper(),

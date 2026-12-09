@@ -1,6 +1,6 @@
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from server.tools.cache import r
 
@@ -26,7 +26,7 @@ async def add_note_impl(title: str, content: str) -> dict:
         {
             "title": title,
             "content": content,
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
         },
         ensure_ascii=False,
     )
