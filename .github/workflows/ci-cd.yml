@@ -107,5 +107,6 @@ jobs:
           script: |
             set -e
             cd ${{ secrets.DEPLOY_PATH || '~/sivion' }}
-            docker compose pull
-            docker compose up -d
+            git pull origin main
+            docker compose up -d --build
+            docker image prune -f
