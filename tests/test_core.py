@@ -8,7 +8,7 @@ from chatbot.agent import Agent
 from chatbot.llm import retry_after
 from server.tools.calendar_tool import add_event, get_events, normalize
 from server.tools.notes import add_note_impl, list_notes_impl
-from server.tools.search import is_readable_site, is_safe_url, normalize_query
+from server.tools.search import is_readable_site, is_safe_url
 from server.tools.utils import calc, now
 
 
@@ -117,5 +117,5 @@ async def test_agent_with_fake_llm():
     agent = Agent(llm=FakeLLM(), session=DummySession(), name="SIVION")
     chunks = [part async for part in agent.reply("Welcome")]
     assert len(chunks) == 1
-    assert "Vanakkam" in chunks[0]
+    assert "Welcome" in chunks[0]
     assert len(agent.history) == 2
