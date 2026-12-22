@@ -24,10 +24,10 @@ def calc(expression: str) -> dict:
     expression = str(expression).strip()
 
     if not expression:
-        return {"error": "Expression kudunga."}
+        return {"error": "Give me an expression to calculate."}
 
     if len(expression) > MAX_EXPRESSION_LENGTH:
-        return {"error": "Expression romba neelama irukku."}
+        return {"error": "Expression is too long."}
 
     # Users and LLMs write "^" for power, but in Python "^" is XOR
     # (2^3 would silently give 1). Normalise common math symbols.
@@ -41,7 +41,7 @@ def calc(expression: str) -> dict:
     try:
         result = simple_eval(safe_expression, functions=SAFE_FUNCTIONS)
     except Exception as e:
-        return {"error": f"Calculate panna mudiyala: {e}"}
+        return {"error": f"Calculation error: {e}"}
 
     # Keep the output JSON-safe: only plain numbers are returned as numbers.
     if isinstance(result, bool):
@@ -49,7 +49,7 @@ def calc(expression: str) -> dict:
 
     if isinstance(result, (int, float)):
         if isinstance(result, float) and not math.isfinite(result):
-            return {"error": "Result valid number illa."}
+            return {"error": "Don't have a Result valid."}
 
         return {"expression": expression, "result": result}
 

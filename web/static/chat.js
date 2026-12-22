@@ -10,12 +10,16 @@
   const newChatBtn = document.getElementById("new-chat");
   const historyEl = document.getElementById("chat-history");
   const sidebarEl = document.getElementById("sidebar");
+  const backdropEl = document.getElementById("sidebar-backdrop");
   const toggleSidebarBtn = document.getElementById("toggle-sidebar");
-  const mobileMenuBtn = document.getElementById("mobile-menu");
 
   let controller = null;
   let chats = loadChats();
   let activeChatId = chats[0]?.id || createChatId();
+
+  function isMobile() {
+    return window.innerWidth <= 768;
+  }
 
   function createChatId() {
     return "chat_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
@@ -70,6 +74,14 @@
     renderConversation();
   }
 
+  function setSidebarCollapsed(collapsed) {
+    if (!sidebarEl) return;
+    sidebarEl.classList.toggle("collapsed", collapsed);
+    if (backdropEl) {
+      backdropEl.classList.toggle("open", isMobile() && !collapsed);
+    }
+  }
+
   function renderHistory() {
     if (!historyEl) return;
     historyEl.innerHTML = "";
@@ -88,8 +100,8 @@
         activeChatId = chat.id;
         renderConversation();
         renderHistory();
-        if (window.innerWidth <= 768 && sidebarEl) {
-          sidebarEl.classList.add("collapsed");
+        if (isMobile()) {
+          setSidebarCollapsed(true);
         }
       });
 
@@ -113,6 +125,120 @@
       row.appendChild(delBtn);
       historyEl.appendChild(row);
     });
+  }
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatInline(text) {
+    let out = escapeHtml(text);
+    out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_m, label, url) => {
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    });
+    out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+    out = out.replace(/\*\*\*([^*]+)\*\*\*/g, "<strong><em>$1</em></strong>");
+    out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    out = out.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, "$1<em>$2</em>");
+    return out;
+  }
+
+  function renderAssistantHtml(rawText) {
+    const text = (rawText || "").replace(/\r\n/g, "\n").trim();
+    if (!text) return "";
+
+    const lines = text.split("\n");
+    const html = [];
+    let inUl = false;
+    let inOl = false;
+    let inCode = false;
+    let codeLines = [];
+
+    const closeLists = () => {
+      if (inUl) {
+        html.push("</ul>");
+        inUl = false;
+      }
+      if (inOl) {
+        html.push("</ol>");
+        inOl = false;
+      }
+    };
+
+    for (const line of lines) {
+      if (line.trim().startsWith("```")) {
+        closeLists();
+        if (!inCode) {
+          inCode = true;
+          codeLines = [];
+        } else {
+          html.push(`<pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+          inCode = false;
+        }
+        continue;
+      }
+
+      if (inCode) {
+        codeLines.push(line);
+        continue;
+      }
+
+      const trimmed = line.trim();
+
+      if (!trimmed || /^(\*{3,}|-{3,}|_{3,})$/.test(trimmed)) {
+        closeLists();
+        continue;
+      }
+
+      const headingMatch = trimmed.match(/^(#{1,3})\s+(.*)$/);
+      if (headingMatch) {
+        closeLists();
+        const level = headingMatch[1].length + 2;
+        html.push(`<h${level} class="md-heading">${formatInline(headingMatch[2])}</h${level}>`);
+        continue;
+      }
+
+      const ulMatch = trimmed.match(/^[-*•]\s+(.*)$/);
+      if (ulMatch) {
+        if (inOl) {
+          html.push("</ol>");
+          inOl = false;
+        }
+        if (!inUl) {
+          html.push('<ul class="md-list">');
+          inUl = true;
+        }
+        html.push(`<li>${formatInline(ulMatch[1])}</li>`);
+        continue;
+      }
+
+      const olMatch = trimmed.match(/^\d+[.)]\s+(.*)$/);
+      if (olMatch) {
+        if (inUl) {
+          html.push("</ul>");
+          inUl = false;
+        }
+        if (!inOl) {
+          html.push('<ol class="md-list">');
+          inOl = true;
+        }
+        html.push(`<li>${formatInline(olMatch[1])}</li>`);
+        continue;
+      }
+
+      closeLists();
+      html.push(`<p class="md-p">${formatInline(trimmed)}</p>`);
+    }
+
+    closeLists();
+    if (inCode) {
+      html.push(`<pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+    }
+    return html.join("");
   }
 
   function attachSources(bubble, sources) {
@@ -139,9 +265,13 @@
     }
   }
 
-  function setBubbleText(bubble, text) {
+  function setBubbleText(bubble, text, role = "assistant") {
     const existingSources = bubble.querySelector(".sources");
-    bubble.textContent = text;
+    if (role === "assistant") {
+      bubble.innerHTML = renderAssistantHtml(text);
+    } else {
+      bubble.textContent = text;
+    }
     if (existingSources) {
       bubble.appendChild(existingSources);
     }
@@ -166,7 +296,7 @@
     if (emptyEl) emptyEl.style.display = "none";
     const div = document.createElement("div");
     div.className = `msg ${role}`;
-    div.textContent = text;
+    setBubbleText(div, text, role);
     attachSources(div, sources);
     messagesEl.appendChild(div);
     messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -190,29 +320,48 @@
   }
 
   function setBusy(busy) {
-    sendBtn.hidden = busy;
-    stopBtn.hidden = !busy;
-    input.disabled = busy;
+    const isBusy = Boolean(busy);
+    if (sendBtn) {
+      sendBtn.hidden = isBusy;
+      sendBtn.disabled = isBusy;
+      sendBtn.style.display = isBusy ? "none" : "inline-flex";
+    }
+    if (stopBtn) {
+      stopBtn.hidden = !isBusy;
+      stopBtn.disabled = !isBusy;
+      stopBtn.style.display = isBusy ? "inline-flex" : "none";
+    }
+    if (input) {
+      input.disabled = isBusy;
+    }
   }
 
   newChatBtn?.addEventListener("click", () => {
     activeChatId = createChatId();
     renderConversation();
     renderHistory();
+    if (isMobile()) setSidebarCollapsed(true);
     input.focus();
   });
 
   toggleSidebarBtn?.addEventListener("click", () => {
-    sidebarEl?.classList.toggle("collapsed");
+    setSidebarCollapsed(!sidebarEl?.classList.contains("collapsed"));
   });
 
-  mobileMenuBtn?.addEventListener("click", () => {
-    sidebarEl?.classList.toggle("collapsed");
+  backdropEl?.addEventListener("click", () => {
+    setSidebarCollapsed(true);
   });
 
-  if (window.innerWidth <= 768 && sidebarEl) {
-    sidebarEl.classList.add("collapsed");
-  }
+  window.addEventListener("resize", () => {
+    if (isMobile()) {
+      setSidebarCollapsed(true);
+    } else if (backdropEl) {
+      backdropEl.classList.remove("open");
+    }
+  });
+
+  setSidebarCollapsed(isMobile());
+  setBusy(false);
 
   input.addEventListener("input", autoResize);
   input.addEventListener("keydown", (e) => {
@@ -222,7 +371,7 @@
     }
   });
 
-  stopBtn.addEventListener("click", () => {
+  stopBtn?.addEventListener("click", () => {
     if (controller) controller.abort();
   });
 
@@ -312,7 +461,7 @@
               if (chunk) {
                 setStatusPill("");
                 fullText += chunk;
-                setBubbleText(assistantBubble, fullText);
+                setBubbleText(assistantBubble, fullText, "assistant");
                 messagesEl.scrollTop = messagesEl.scrollHeight;
               }
               continue;
@@ -329,7 +478,7 @@
 
       if (!fullText) {
         fullText = "No response received.";
-        setBubbleText(assistantBubble, fullText);
+        setBubbleText(assistantBubble, fullText, "assistant");
       }
 
       attachSources(assistantBubble, sources);
@@ -339,12 +488,12 @@
       setStatusPill("");
       if (err.name === "AbortError") {
         const finalText = fullText ? `${fullText}\n\n[Stopped]` : "Stopped.";
-        setBubbleText(assistantBubble, finalText);
+        setBubbleText(assistantBubble, finalText, "assistant");
         chat.messages.push({ role: "assistant", text: finalText, sources: [] });
         saveChats();
       } else {
         const msg = err?.message || "Error connecting to SIVION.";
-        setBubbleText(assistantBubble, msg);
+        setBubbleText(assistantBubble, msg, "assistant");
       }
     } finally {
       setBusy(false);

@@ -74,14 +74,14 @@ class StreamingAgent(Agent):
             tool_context = ""
 
             if route == "web":
-                yield {"type": "status", "text": "Web-la thedudhu..."}
+                yield {"type": "status", "text": "Searching the web..."}
                 web_context = await self._web(
                     decision.get("query") or question,
                     bool(decision.get("fresh", False)),
                 )
 
             elif route == "tools":
-                yield {"type": "status", "text": "Tool use pannudhu..."}
+                yield {"type": "status", "text": "Using tools..."}
                 tool_context = await self._tools(question)
 
                 if tool_context is None:
@@ -126,5 +126,5 @@ class StreamingAgent(Agent):
             logger.exception("Streaming reply failed")
             yield {
                 "type": "error",
-                "text": "Edho thappu nadandhuduchu. Marupadi try pannunga.",
+                "text": "Sorry, an unexpected error occurred. Please try again.",
             }

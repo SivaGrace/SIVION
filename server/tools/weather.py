@@ -27,10 +27,10 @@ WEATHER_CODES = {
 async def fetch_weather(city: str) -> dict:
     city = str(city).strip()
     if not city:
-        return {"error": "City name kudunga."}
+        return {"error": "Give a City name!"}
 
     if not await allow_request("weather", limit=10, window=60):
-        return {"error": "Rate limit exceeded. 1 minute apram try pannunga."}
+        return {"error": "Rate limit exceeded.Please try again 1 minute later."}
 
     cache_key = f"weather:{city.lower()}"
     cached = await cache_get(cache_key)
@@ -47,7 +47,7 @@ async def fetch_weather(city: str) -> dict:
 
             place = results[0]
             if "latitude" not in place or "longitude" not in place:
-                return {"error": f"City '{city}' coordinates kidaikkala."}
+                return {"error": f"City '{city}'dont have coordinates."}
 
             resp = await client.get(
                 WEATHER_URL,
@@ -61,13 +61,13 @@ async def fetch_weather(city: str) -> dict:
             current = resp.json().get("current") or {}
     except httpx.HTTPError as exc:
         logger.warning("Weather HTTP error for '%s': %s", city, exc)
-        return {"error": "Weather data fetch panna mudiyala. Konjam neram kazhichu try pannunga."}
+        return {"error": "weather data fetch failed.Please try again later."}
     except (ValueError, KeyError, TypeError) as exc:
         logger.warning("Weather parse error for '%s': %s", city, exc)
-        return {"error": "Weather response format sari illa."}
+        return {"error": "Weather response format is invalid."}
 
     if "temperature_2m" not in current or "wind_speed_10m" not in current:
-        return {"error": "Current weather details kidaikkala."}
+        return {"error": "Current weather details are missing."}
 
     code = current.get("weather_code")
     data = {

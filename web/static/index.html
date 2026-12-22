@@ -9,6 +9,7 @@
 </head>
 <body>
   <div class="ambient-waves" aria-hidden="true"></div>
+  <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 
   <div class="app-shell">
     <aside id="sidebar" class="sidebar" aria-label="Chat history">
@@ -17,7 +18,6 @@
           <img src="/static/logo.svg" alt="SIVION" class="brand-logo" width="28" height="28">
           <span class="brand-name">SIVION</span>
         </div>
-        <button type="button" id="toggle-sidebar" class="icon-btn" title="Toggle sidebar" aria-label="Toggle sidebar">&#9776;</button>
       </div>
 
       <button type="button" id="new-chat" class="new-chat-btn">
@@ -31,10 +31,12 @@
 
     <div class="main-pane">
       <header class="top">
-        <div class="mobile-brand">
-          <button type="button" id="mobile-menu" class="icon-btn" aria-label="Open menu">&#9776;</button>
-          <img src="/static/logo.svg" alt="SIVION" class="brand-logo" width="26" height="26">
-          <span class="brand-name">SIVION</span>
+        <div class="header-left">
+          <button type="button" id="toggle-sidebar" class="icon-btn" title="Toggle sidebar" aria-label="Toggle sidebar">&#9776;</button>
+          <div class="mobile-brand">
+            <img src="/static/logo.svg" alt="SIVION" class="brand-logo" width="24" height="24">
+            <span class="brand-name">SIVION</span>
+          </div>
         </div>
         <span class="pill-tag">SIVION AI</span>
       </header>
@@ -62,6 +64,6 @@
     </div>
   </div>
 
-  <script src="/static/chat.js"></script>
+  <script src="/static/chat.js?v=2"></script>
 </body>
 </html>

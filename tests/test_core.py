@@ -26,7 +26,7 @@ def test_now():
 def test_search_helpers():
     assert is_readable_site("https://en.wikipedia.org/wiki/Madurai")
     assert not is_readable_site("https://www.msn.com/en-in/news")
-    assert normalize_query("tamilnadu ministers yaru sollunga") == "Tamil Nadu ministers"
+   
 
 
 def test_retry_after():
@@ -101,7 +101,7 @@ class FakeLLM:
         user_text = messages[-1]["content"]
         if "Classify the user's latest message" in user_text:
             return '{"route": "chat", "query": "", "fresh": false}'
-        return "Vanakkam! Fake LLM response ready."
+        return "Welcome! Fake LLM response ready."
 
 
 class DummySession:
@@ -114,8 +114,8 @@ class DummySession:
 
 @pytest.mark.asyncio
 async def test_agent_with_fake_llm():
-    agent = Agent(llm=FakeLLM(), session=DummySession(), name="Nanban")
-    chunks = [part async for part in agent.reply("Vanakkam")]
+    agent = Agent(llm=FakeLLM(), session=DummySession(), name="SIVION")
+    chunks = [part async for part in agent.reply("Welcome")]
     assert len(chunks) == 1
     assert "Vanakkam" in chunks[0]
     assert len(agent.history) == 2

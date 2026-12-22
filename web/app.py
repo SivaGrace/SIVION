@@ -212,7 +212,7 @@ async def chat(payload: ChatRequest, request: Request):
     if not await allow_request(rate_key, limit=RATE_LIMIT, window=60):
         return JSONResponse(
             status_code=429,
-            content={"detail": "Romba request anuppiteenga. Konjam neram kazhichu try pannunga."},
+            content={"detail": "Rate limit exceeded. Please."},
         )
 
     async def stream():
@@ -220,7 +220,7 @@ async def chat(payload: ChatRequest, request: Request):
         if session.lock.locked():
             yield sse({
                 "type": "error",
-                "text": "Munnadi kelvikku answer innum varudhu. Konjam wait pannunga.",
+                "text": "previous request is still processing. Please wait.",
             })
             return
 
@@ -243,7 +243,7 @@ async def chat(payload: ChatRequest, request: Request):
                 logger.exception("Chat request failed")
                 yield sse({
                     "type": "error",
-                    "text": "Edho thappu nadandhuduchu. Marupadi try pannunga.",
+                    "text": "Sorry, an unexpected error occurred. Please try again.",
                 })
 
     return StreamingResponse(
@@ -266,7 +266,7 @@ async def clear(payload: SessionRequest):
     if session.lock.locked():
         raise HTTPException(
             status_code=409,
-            detail="Response innum mudiyala. Mudinja apram clear pannunga.",
+            detail="Please wait for the current request to complete.",
         )
 
     async with session.lock:
